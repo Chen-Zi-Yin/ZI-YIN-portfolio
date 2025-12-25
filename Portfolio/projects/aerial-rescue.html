@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>飛行器設計｜Aerial Rescue Vehicle</title>
+
+  <!-- 你的共用樣式 -->
+  <link rel="stylesheet" href="../style.css" />
+
+  <!-- ✅ 只影響此頁：內嵌 CSS（避免改到別頁） -->
+  <style>
+  body.case-aerial .container { max-width: 1180px; }
+
+  /* ✅ 關鍵：避免被上方 fixed 導覽列吃掉 */
+  body.case-aerial main{
+    padding: 118px 0 80px; /* ← 原本 26px 太小 */
+  }
+
+  /* ===== 頁首資訊 ===== */
+  body.case-aerial .case-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    margin: 18px 0 18px;
+  }
+
+  /* ✅ meta 小字統一成咖啡機模板 */
+  body.case-aerial .case-head-left .meta{
+    opacity:.85;
+    font-weight: 900;
+    letter-spacing: 1px;
+    font-size: 12px;
+    color: rgba(215,181,109,.86);
+  }
+
+  /* ✅ 大標更接近咖啡機（你原本 clamp 太小） */
+  body.case-aerial .case-head-left h1{
+    margin: 10px 0 8px;
+    font-size: clamp(42px, 4.8vw, 64px);
+    line-height: 1.05;
+    font-weight: 900;
+  }
+
+  body.case-aerial .case-head-left .sub{
+    opacity:.82;
+    font-weight:800;
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+
+  body.case-aerial .lead{
+    max-width: 56ch;
+    opacity:.82;
+    line-height: 1.9;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 750;
+  }
+
+  body.case-aerial .back-pill{
+    flex: 0 0 auto;
+    align-self: flex-start;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.16);
+    background: rgba(0,0,0,.25);
+    text-decoration:none;
+    color: rgba(255,255,255,.9);
+    font-weight: 900;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  body.case-aerial .back-pill:hover{
+    border-color: rgba(240,209,139,.45);
+    background: rgba(0,0,0,.32);
+  }
+
+  /* ===== 主視覺舞台 ===== */
+  body.case-aerial .stage{
+    position: relative;
+    border-radius: 28px;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 24px 70px rgba(0,0,0,.45);
+    padding: 16px;
+  }
+  body.case-aerial .stage-inner{
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    background: rgba(0,0,0,.14);
+    border: 1px solid rgba(255,255,255,.08);
+    min-height: clamp(320px, 46vw, 620px);
+    display:grid;
+    place-items:center;
+  }
+  body.case-aerial .stage-inner img{
+    width: 100%;
+    height: 100%;
+    max-height: 560px;      /* ✅ 讓主視覺不要太滿 */
+    object-fit: contain;
+    background: #fff;
+  }
+
+  /* ===== 熱點 ===== */
+  body.case-aerial .hotspot{
+    position:absolute;
+    transform: translate(-50%, -50%);
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding: 10px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(215,181,109,.32);
+    background: rgba(10,14,22,.62);
+    backdrop-filter: blur(10px);
+    color: rgba(255,255,255,.92);
+    font-weight: 900;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 18px 45px rgba(0,0,0,.35);
+    transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    white-space: nowrap;
+  }
+  body.case-aerial .hotspot:hover{
+    transform: translate(-50%, -50%) scale(1.03);
+    border-color: rgba(240,209,139,.55);
+    background: rgba(10,14,22,.72);
+  }
+  body.case-aerial .hotspot .dot{
+    width: 10px; height:10px; border-radius: 99px;
+    background: rgba(240,209,139,.95);
+    box-shadow: 0 0 0 4px rgba(240,209,139,.18);
+  }
+  body.case-aerial .hotspot .txt{ font-size: 13px; font-weight: 900; opacity:.95; }
+
+  /* ===== 內容區塊卡片 ===== */
+  body.case-aerial .grid-2{
+    margin-top: 16px;
+    display:grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 16px;
+  }
+  @media (max-width: 980px){
+    body.case-aerial .case-head{ flex-direction: column; align-items:flex-start; }
+    body.case-aerial .grid-2{ grid-template-columns: 1fr; }
+  }
+
+  body.case-aerial .box{
+    border-radius: 22px;
+    background: rgba(0,0,0,.22);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 18px 60px rgba(0,0,0,.28);
+    padding: 18px 18px 20px;
+  }
+  body.case-aerial .box .meta{
+    color: rgba(215,181,109,.86);
+    font-weight: 900;
+    letter-spacing: 1px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  body.case-aerial .box h2{
+    margin: 0 0 10px;
+    font-size: 20px;
+    font-weight: 900;
+    color: rgba(255,255,255,.92);
+  }
+  body.case-aerial .box p{ margin: 0 0 10px; line-height: 1.9; opacity: .85; font-size:14px; }
+  body.case-aerial .box ul{ margin: 0; padding-left: 18px; line-height: 1.9; opacity:.88; font-size:14px; }
+  body.case-aerial .case-info{ list-style:none; padding-left:0; }
+  body.case-aerial .case-info li{ padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+  body.case-aerial .case-info li:last-child{ border-bottom: 0; }
+  body.case-aerial .case-info b{ color: rgba(255,255,255,.92); }
+
+  /* ===== Proof：收納/展開對照 ===== */
+  body.case-aerial .proof{
+    margin-top: 16px;
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 980px){
+    body.case-aerial .proof{ grid-template-columns: 1fr; }
+  }
+  body.case-aerial .proof-card{
+    border-radius: 22px;
+    overflow:hidden;
+    background: rgba(0,0,0,.22);
+    border: 1px solid rgba(255,255,255,.10);
+  }
+  body.case-aerial .proof-card .cap{
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  body.case-aerial .proof-card .cap b{ font-weight: 900; }
+  body.case-aerial .proof-card .cap span{ opacity:.8; font-weight:800; font-size: 13px; }
+  body.case-aerial .proof-card img{
+    width: 100%;
+    height: 360px; /* ✅ 稍微縮一點 */
+    object-fit: contain;
+    background: #fff;
+    display:block;
+  }
+
+  /* ===== Modal：左圖右字 ===== */
+  body.case-aerial .modal{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.62);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index: 9999;
+    padding: 18px;
+  }
+  body.case-aerial .modal.is-open{ display:flex; }
+
+  body.case-aerial .modal-card{
+    width: min(980px, 96vw);
+    border-radius: 24px;
+    overflow:hidden;
+    background: rgba(16,20,28,.90);
+    border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 30px 110px rgba(0,0,0,.65);
+    backdrop-filter: blur(12px);
+    position: relative;
+  }
+  body.case-aerial .modal-close{
+    position:absolute;
+    right: 16px;
+    top: 14px;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.35);
+    color: rgba(255,255,255,.9);
+    cursor:pointer;
+    font-size: 18px;
+    font-weight: 900;
+  }
+  body.case-aerial .modal-close:hover{ border-color: rgba(240,209,139,.45); }
+
+  body.case-aerial .modal-grid{
+    display:grid;
+    grid-template-columns: 1.15fr .85fr;
+  }
+  @media (max-width: 860px){
+    body.case-aerial .modal-grid{ grid-template-columns: 1fr; }
+  }
+
+  body.case-aerial .modal-media{
+    background: rgba(0,0,0,.20);
+    padding: 18px;
+    display:grid;
+    place-items:center;
+  }
+  body.case-aerial .modal-media img{
+    width: 100%;
+    height: min(560px, 70vh);
+    object-fit: contain;
+    background: #fff;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.10);
+    display:block;
+  }
+
+  body.case-aerial .modal-info{
+    padding: 18px 18px 20px;
+    background: rgba(22, 32, 44, .58);
+  }
+  body.case-aerial .modal-kicker{
+    color: rgba(215,181,109,.86);
+    font-weight: 900;
+    letter-spacing: 1px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  body.case-aerial .modal-title{
+    font-size: 22px;
+    font-weight: 900;
+    margin: 0 0 10px 0;
+    color: rgba(255,255,255,.92);
+    line-height: 1.35;
+  }
+  body.case-aerial .modal-desc{
+    color: rgba(255,255,255,.80);
+    line-height: 1.9;
+    font-size: 14px;
+    margin: 0 0 10px;
+  }
+  body.case-aerial .modal-bullets{
+    margin: 0;
+    padding-left: 18px;
+    line-height: 1.9;
+    color: rgba(255,255,255,.86);
+    font-size: 14px;
+  }
+  body.case-aerial .modal-bullets li{ margin: 6px 0; }
+  </style>
+</head>
+
+<body class="case-aerial">
+  <!-- 背景（沿用你的共用） -->
+  <div class="bg" aria-hidden="true"></div>
+  <div class="waves" aria-hidden="true">
+    <svg viewBox="0 0 1400 900" preserveAspectRatio="none">
+      <path class="wave-path" d="M-50,620 C200,520 420,720 700,620 C980,520 1100,700 1450,560" />
+      <path class="wave-path soft" d="M-50,690 C220,590 430,780 720,680 C1010,580 1120,760 1450,630" />
+      <path class="wave-path" d="M-50,760 C180,660 420,840 720,740 C1000,640 1130,820 1450,700" />
+      <path class="wave-path soft" d="M-50,540 C180,440 420,640 720,540 C1000,440 1130,620 1450,500" />
+      <path class="wave-path soft" d="M-50,420 C180,320 420,520 720,420 C1000,320 1130,500 1450,380" />
+      <path class="wave-path" d="M-50,300 C180,200 420,400 720,300 C1000,200 1130,380 1450,260" />
+    </svg>
+  </div>
+
+  <!-- 導覽列（沿用你的共用） -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <a class="brand" href="../index.html#home" aria-label="回到首頁">
+        <span>陳姿吟</span><span class="pipe">｜</span><span>作品集</span>
+      </a>
+      <nav class="menu" aria-label="主選單">
+        <a href="../index.html#home">首頁</a>
+        <a href="../index.html#projects">作品</a>
+        <a href="../index.html#featured">特色作品</a>
+        <a href="../about.html">關於我</a>
+        <a href="../index.html#contact">聯絡</a>
+      </nav>
+      <div class="social" aria-label="社群連結">
+        <a class="icon-btn" href="#" target="_blank" rel="noopener">FB</a>
+        <a class="icon-btn" href="#" target="_blank" rel="noopener">IG</a>
+        <a class="icon-btn" href="#" target="_blank" rel="noopener">X</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <!-- 標題列 -->
+      <section class="case-head">
+        <div class="case-head-left">
+          <div class="meta">產品設計｜團隊專案</div>
+          <h1>飛行器設計</h1>
+          <div class="sub">Aerial Rescue Vehicle</div>
+          <p class="lead">
+            以救援情境出發，聚焦「快速部署、可收納、單人可操作」的攜行型救援載具概念，
+            目標是在狹窄路徑與高壓環境下，降低部署時間與操作錯誤率。
+          </p>
+        </div>
+        <a class="back-pill" href="../index.html#projects">← 回作品列表</a>
+      </section>
+
+      <!-- 主視覺舞台：點熱點 → 開彈窗 -->
+      <section class="stage">
+        <div class="stage-inner">
+          <!-- ✅ 主視覺：請換成你的 a-1 圖 -->
+          <img src="../img/a-1.jpg" alt="飛行器設計主視覺">
+
+          <!-- ✅ 熱點：每顆都帶 data-key -->
+          <button class="hotspot" style="left:58%; top:58%;" data-key="a2" type="button">
+            <span class="dot"></span><span class="txt">側翼收納</span>
+          </button>
+
+          <button class="hotspot" style="left:30%; top:55%;" data-key="a3" type="button">
+            <span class="dot"></span><span class="txt">伸縮垂頭</span>
+          </button>
+
+          <button class="hotspot" style="left:72%; top:60%;" data-key="a4" type="button">
+            <span class="dot"></span><span class="txt">伸縮側翼</span>
+          </button>
+
+          <button class="hotspot" style="left:52%; top:33%;" data-key="a5" type="button">
+            <span class="dot"></span><span class="txt">背部整合</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 兩欄：Why / How / 專案資訊（不放奇怪旁白） -->
+      <section class="grid-2">
+        <div class="box">
+          <div class="meta">設計背景｜Why</div>
+          <ul>
+            <li><b>情境：</b>災害現場路徑狹窄、障礙多，裝備需快速部署與撤收。</li>
+            <li><b>問題：</b>外露零件易勾掛與掉落；部署步驟多導致延遲；搬運易碰撞損傷。</li>
+            <li><b>目標：</b>在「攜行安全」與「展開使用」間建立直覺切換機制，降低操作負擔。</li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <div class="meta">專案資訊</div>
+          <ul class="case-info">
+            <li><b>類型：</b>產品設計｜團隊專案</li>
+            <li><b>角色：</b>主要設計繪製／建模執行</li>
+            <li><b>工具：</b>SolidWorks／KeyShot</li>
+          </ul>
+        </div>
+
+        <div class="box" style="grid-column: 1 / -1;">
+          <div class="meta">設計策略｜How</div>
+          <ul>
+            <li><b>收納優先：</b>把關鍵部件收進結構體，減少外露勾掛點與碰撞損傷。</li>
+            <li><b>伸縮模組化：</b>以伸縮機構對應不同場域寬度／距離需求，保持部署彈性。</li>
+            <li><b>方向與施力導引：</b>以握持與施力方向作為機構配置基準，降低高壓情境的判斷負擔。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ✅ Proof：收納 / 展開照片放這裡（你剛問「要放哪」→ 就是這裡） -->
+      <section class="proof">
+        <div class="proof-card">
+          <div class="cap">
+            <b>收納狀態</b>
+            <span>降低體積與勾掛風險</span>
+          </div>
+          <!-- ✅ 換成你的收納照片 -->
+          <img src="../img/a-8.jpg" alt="飛行器收納狀態">
+        </div>
+
+        <div class="proof-card">
+          <div class="cap">
+            <b>展開狀態</b>
+            <span>擴展支撐與操作面</span>
+          </div>
+          <!-- ✅ 換成你的展開照片 -->
+          <img src="../img/a-7.jpg" alt="飛行器展開狀態">
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ✅ Modal：左圖右字（你要的彈窗） -->
+  <div class="modal" id="detailModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="細節說明">
+      <button class="modal-close" type="button" id="modalClose" aria-label="關閉">×</button>
+
+      <div class="modal-grid">
+        <div class="modal-media">
+          <img id="modalImg" alt="">
+        </div>
+        <div class="modal-info">
+          <div class="modal-kicker">DETAIL</div>
+          <h3 class="modal-title" id="modalTitle"></h3>
+          <p class="modal-desc" id="modalDesc"></p>
+          <ul class="modal-bullets" id="modalBullets"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ JS：點熱點 → 開彈窗 -->
+  <script>
+    (function(){
+      const modal = document.getElementById("detailModal");
+      const btnClose = document.getElementById("modalClose");
+      const modalImg = document.getElementById("modalImg");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalDesc = document.getElementById("modalDesc");
+      const modalBullets = document.getElementById("modalBullets");
+
+      // ✅ 你所有細節文字都在這裡：不會跑到右邊面板、也不會空白破圖
+      const DETAILS = {
+        a2: {
+          title: "側翼收納",
+          img: "../img/a-2.jpg",
+          desc: "側翼內藏收納空間，讓常用配件在移動與部署之間不需要額外外掛。收起時降低勾掛風險；需要時可在同一操作區快速取用，縮短現場準備時間。",
+          bullets: [
+            "<b>目的：</b>把常用配件收進本體，減少外掛、提升攜行安全。",
+            "<b>為什麼這樣做：</b>貼近手部操作區，取用不需換手或繞到背面。",
+            "<b>使用情境：</b>狹窄路徑移動時保持收納；到作業點後快速取出配件。"
+          ]
+        },
+        a3: {
+          title: "伸縮垂頭",
+          img: "../img/a-3.jpg",
+          desc: "垂頭採伸縮設計，使作業端能依不同距離/角度調整到合適位置，降低姿勢負擔並提升對位精準度，避免在高壓環境中反覆重調。",
+          bullets: [
+            "<b>目的：</b>因應不同作業距離，提升操作精準度與穩定性。",
+            "<b>為什麼這樣做：</b>前端是視覺與操作焦點，伸縮對位更符合直覺。",
+            "<b>使用情境：</b>近距離精修／遠距離探查或支撐需求時調整伸出量。"
+          ]
+        },
+        a4: {
+          title: "伸縮側翼",
+          img: "../img/a-4.jpg",
+          desc: "側翼採伸縮式結構，讓產品在「收納/部署」之間快速切換。部署時延伸接觸面提升穩定性與容錯；收納時縮回以降低體積與勾掛風險。",
+          bullets: [
+            "<b>目的：</b>部署時提供更大支撐/操作面，提升穩定性。",
+            "<b>為什麼這樣做：</b>沿握持施力方向配置伸縮點，操作路徑直覺。",
+            "<b>使用情境：</b>狹窄路徑先收納通過；抵達作業點後快速展開。"
+          ]
+        },
+        a5: {
+          title: "背部整合",
+          img: "../img/a-5.jpg",
+          desc: "背部整合受力與保護區，將外露零件收斂到可控範圍，避免搬運與放置時碰撞造成損壞，同時維持握持與操作時的穩定受力。",
+          bullets: [
+            "<b>目的：</b>提升搬運/放置安全性，降低外露零件受損機率。",
+            "<b>為什麼這樣做：</b>背部常接觸地面或背負介面，適合做保護與結構整合。",
+            "<b>使用情境：</b>快速放置、搬運轉移、背負移動與狹窄空間通過。"
+          ]
+        }
+      };
+
+      function openModal(key){
+        const d = DETAILS[key];
+        if(!d) return;
+
+        modalImg.src = d.img;
+        modalImg.alt = d.title;
+        modalTitle.textContent = d.title;
+        modalDesc.textContent = d.desc;
+        modalBullets.innerHTML = d.bullets.map(x => `<li>${x}</li>`).join("");
+
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden","false");
+      }
+
+      function closeModal(){
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden","true");
+      }
+
+      document.querySelectorAll(".hotspot").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          openModal(btn.dataset.key);
+        });
+      });
+
+      btnClose.addEventListener("click", closeModal);
+      modal.addEventListener("click", (e)=>{
+        if(e.target === modal) closeModal(); // 點黑底關閉
+      });
+      window.addEventListener("keydown", (e)=>{
+        if(e.key === "Escape") closeModal();
+      });
+    })();
+  </script>
+
+  <!-- 你的共用 JS -->
+  <script src="../main.js"></script>
+</body>
+</html>

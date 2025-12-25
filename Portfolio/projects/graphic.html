@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>作品｜Graphic Design Collection</title>
+
+  <link rel="stylesheet" href="../style.css" />
+
+  <style>
+    /* ===== Graphic Wall ===== */
+    .case { padding: 44px 0 10px; }
+
+    .case-head{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+      margin: 6px 0 18px;
+    }
+    .case-head-left h1{ margin:6px 0 0; font-size: 34px; letter-spacing: .4px; }
+    .case-head-left .sub{ margin:10px 0 0; color: rgba(255,255,255,.70); line-height:1.7; max-width: 70ch; }
+
+    .back-pill{
+      display:inline-flex; align-items:center; gap:10px;
+      height:42px; padding:0 16px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: rgba(255,255,255,.86);
+      font-weight:800; font-size:13px;
+      flex: 0 0 auto;
+    }
+    .back-pill:hover{ border-color: rgba(215,181,109,.28); background: rgba(255,255,255,.06); }
+
+    .wall{
+      border-radius: 26px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: 0 18px 60px rgba(0,0,0,.45);
+      overflow:hidden;
+      padding: 16px;
+    }
+
+    .wall-grid{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .poster{
+      border-radius: 18px;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      cursor:pointer;
+      position: relative;
+      box-shadow: 0 12px 34px rgba(0,0,0,.30);
+      transition: transform .18s ease, border-color .18s ease, filter .18s ease;
+      aspect-ratio: 3 / 4; /* 海報比例 */
+      display:grid;
+      place-items:center;
+    }
+    .poster img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+      filter: saturate(1.02) contrast(1.03);
+    }
+
+    .poster:hover{
+      transform: translateY(-4px) scale(1.01);
+      border-color: rgba(215,181,109,.22);
+    }
+
+    .poster-cap{
+      position:absolute;
+      left:12px; right:12px; bottom:10px;
+      padding:10px 10px;
+      border-radius: 14px;
+      background: rgba(16, 20, 28, .72);
+      border: 1px solid rgba(255,255,255,.10);
+      color: rgba(255,255,255,.86);
+      font-weight: 800;
+      font-size: 12.5px;
+      line-height: 1.35;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .18s ease, transform .18s ease;
+      pointer-events:none;
+    }
+    .poster:hover .poster-cap{
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== Bottom two columns ===== */
+    .case-desc.two-col{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .case-box{
+      border-radius: 22px;
+      padding: 18px 18px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      box-shadow: 0 14px 46px rgba(0,0,0,.35);
+    }
+    .case-box h2{ margin: 8px 0 10px; font-size: 20px; }
+    .case-box p{ margin: 0 0 10px; color: rgba(255,255,255,.78); line-height:1.8; }
+    .case-box ul{ margin: 10px 0 0; padding-left: 18px; color: rgba(255,255,255,.78); line-height:1.9; }
+    .case-info{ list-style:none; padding-left:0; margin: 8px 0 0; }
+    .case-info li{ margin: 10px 0; color: rgba(255,255,255,.78); }
+    .case-info b{ color: rgba(255,255,255,.92); }
+
+    /* ===== Lightbox ===== */
+    .lb{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.65);
+      display:none;
+      z-index: 99999;
+      padding: 24px;
+    }
+    .lb.on{ display:grid; place-items:center; }
+
+    .lb-card{
+      width: min(1100px, 96vw);
+      border-radius: 22px;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(16, 20, 28, .86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 30px 90px rgba(0,0,0,.60);
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      min-height: 520px;
+    }
+
+    .lb-media{
+      background:#0f1218;
+      display:grid;
+      place-items:center;
+      padding: 16px;
+    }
+    .lb-media img{
+      width: 100%;
+      height: 100%;
+      max-height: 700px;
+      object-fit: contain;
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .lb-info{
+      padding: 16px 18px 18px;
+      color: rgba(255,255,255,.88);
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lb-top{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    }
+    .lb-title{ font-weight: 900; font-size: 18px; letter-spacing:.3px; }
+    .lb-close{
+      width: 40px; height: 40px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      cursor:pointer;
+      display:grid; place-items:center;
+      font-size: 18px;
+    }
+    .lb-close:hover{ border-color: rgba(215,181,109,.28); }
+
+    .lb-meta{
+      display:inline-flex;
+      align-self:flex-start;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(215,181,109,.12);
+      border: 1px solid rgba(215,181,109,.22);
+      color: rgba(255,255,255,.86);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .lb-desc{
+      color: rgba(255,255,255,.76);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .lb-nav{
+      margin-top:auto;
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      justify-content: space-between;
+    }
+    .lb-btn{
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.90);
+      font-weight: 900;
+      cursor:pointer;
+    }
+    .lb-btn:hover{ border-color: rgba(215,181,109,.28); background: rgba(255,255,255,.08); }
+    .lb-count{ color: rgba(255,255,255,.66); font-weight:800; font-size: 13px; }
+
+    .lb-dots{
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .lb-dot{
+      width: 10px; height:10px; border-radius:999px;
+      border: 1px solid rgba(255,255,255,.20);
+      background: rgba(255,255,255,.10);
+      cursor:pointer;
+    }
+    .lb-dot.on{
+      background: rgba(240,209,139,.92);
+      border-color: rgba(240,209,139,.55);
+      box-shadow: 0 0 0 4px rgba(240,209,139,.18);
+    }
+
+    @media (max-width: 1100px){
+      .wall-grid{ grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 860px){
+      .wall-grid{ grid-template-columns: repeat(2, 1fr); }
+      .case-desc.two-col{ grid-template-columns: 1fr; }
+      .lb-card{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <div class="waves" aria-hidden="true">
+    <svg viewBox="0 0 1400 900" preserveAspectRatio="none">
+      <path class="wave-path" d="M-50,620 C200,520 420,720 700,620 C980,520 1100,700 1450,560" />
+      <path class="wave-path soft" d="M-50,690 C220,590 430,780 720,680 C1010,580 1120,760 1450,630" />
+      <path class="wave-path" d="M-50,760 C180,660 420,840 720,740 C1000,640 1130,820 1450,700" />
+      <path class="wave-path soft" d="M-50,540 C180,440 420,640 720,540 C1000,440 1130,620 1450,500" />
+      <path class="wave-path soft" d="M-50,420 C180,320 420,520 720,420 C1000,320 1130,500 1450,380" />
+      <path class="wave-path" d="M-50,300 C180,200 420,400 720,300 C1000,200 1130,380 1450,260" />
+    </svg>
+  </div>
+
+  <header class="nav">
+    <div class="container nav__inner">
+      <a class="brand" href="../index.html#home" aria-label="回到首頁">
+        <span>陳姿吟</span><span class="pipe">｜</span><span>作品集</span>
+      </a>
+
+      <nav class="menu" aria-label="主選單">
+        <a href="../index.html#home">首頁</a>
+        <a href="../index.html#projects">作品</a>
+        <a href="../index.html#featured">特色作品</a>
+        <a href="../about.html">關於我</a>
+        <a href="../index.html#contact">聯絡</a>
+      </nav>
+
+      <div class="social" aria-label="社群連結">
+        <a class="icon-btn" href="#" target="_blank" rel="noopener">FB</a>
+        <a class="icon-btn" href="#" target="_blank" rel="noopener">IG</a>
+        <a class="icon-btn" href="#" target="_blank" rel="noopener">X</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+
+        <div class="case-head">
+          <div class="case-head-left">
+            <div class="meta">平面設計｜彙整</div>
+            <h1>Graphic Design Collection</h1>
+            <div class="sub">
+              海報與插畫作品彙整。每張皆為獨立作品，因此以「展牆」方式呈現，點擊可放大檢視並左右切換。
+            </div>
+          </div>
+          <a class="back-pill" href="../index.html#projects">← 回作品列表</a>
+        </div>
+
+        <section class="case">
+          <!-- Wall -->
+          <div class="wall">
+            <div class="wall-grid" id="wallGrid"></div>
+          </div>
+
+          <!-- Bottom -->
+          <div class="case-desc two-col">
+            <div class="case-box">
+              <div class="meta">簡介</div>
+              <h2>平面作品彙整</h2>
+              <p>
+                本區收錄多張獨立平面作品，包含角色主題海報、插畫與系列視覺練習。
+                呈現重點放在構圖節奏、色彩控制與主視覺辨識度。
+              </p>
+              <ul>
+                <li>單張主視覺：每張作品皆獨立完成</li>
+                <li>系列節奏：整體牆面呈現一致的觀看韻律</li>
+                <li>可放大檢視：適合看細節、筆觸與字體配置</li>
+              </ul>
+            </div>
+
+            <div class="case-box">
+              <div class="meta">專案資訊</div>
+              <ul class="case-info">
+                <li><b>類型：</b> 平面設計｜彙整</li>
+                <li><b>角色：</b> 視覺設計／插畫／排版</li>
+                <li><b>工具：</b>麥克筆/紙</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox -->
+  <div class="lb" id="lb" aria-hidden="true">
+    <div class="lb-card" role="dialog" aria-modal="true" aria-label="平面作品檢視">
+      <div class="lb-media">
+        <img id="lbImg" src="" alt="">
+      </div>
+      <div class="lb-info">
+        <div class="lb-top">
+          <div class="lb-title" id="lbTitle">作品</div>
+          <button class="lb-close" id="lbClose" type="button" aria-label="關閉">✕</button>
+        </div>
+
+        <div class="lb-meta" id="lbMeta">e-x</div>
+        <div class="lb-desc" id="lbDesc"></div>
+
+        <div class="lb-dots" id="lbDots"></div>
+
+        <div class="lb-nav">
+          <button class="lb-btn" id="lbPrev" type="button">← 上一張</button>
+          <div class="lb-count" id="lbCount">1 / 8</div>
+          <button class="lb-btn" id="lbNext" type="button">下一張 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../main.js"></script>
+
+  <script>
+    // ✅ 你的 8 張（照你截圖看到的）
+    const posters = [
+      { id:"e-1", img:"../img/e-1.jpg", title:"e-1｜Joker", desc:"" },
+      { id:"e-2", img:"../img/e-2.jpg", title:"e-2｜Ariel Portfolio", desc:"" },
+      { id:"e-3", img:"../img/e-3.jpg", title:"e-3｜Marvel Collage", desc:"" },
+      { id:"e-5", img:"../img/e-5.jpg", title:"e-5｜Kamen Rider", desc:"" },
+      { id:"e-6", img:"../img/e-6.jpg", title:"e-6｜Deadpool", desc:"" },
+      { id:"e-7", img:"../img/e-7.jpg", title:"e-7｜Spider-Man", desc:"" },
+      { id:"e-8", img:"../img/e-8.jpg", title:"e-8｜Moon Knight", desc:"" },
+      { id:"e-9", img:"../img/e-9.jpg", title:"e-9｜Iron Man", desc:"" }
+    ];
+
+    const grid = document.getElementById('wallGrid');
+
+    // render wall
+    posters.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'poster';
+      btn.type = 'button';
+      btn.dataset.index = idx;
+      btn.innerHTML = `
+        <img src="${p.img}" alt="${p.title}">
+        <div class="poster-cap">${p.title}</div>
+      `;
+      btn.addEventListener('click', () => openLB(idx));
+      grid.appendChild(btn);
+    });
+
+    // lightbox logic
+    const lb = document.getElementById('lb');
+    const lbImg = document.getElementById('lbImg');
+    const lbTitle = document.getElementById('lbTitle');
+    const lbMeta = document.getElementById('lbMeta');
+    const lbDesc = document.getElementById('lbDesc');
+    const lbDots = document.getElementById('lbDots');
+    const lbCount = document.getElementById('lbCount');
+    const lbClose = document.getElementById('lbClose');
+    const lbPrev = document.getElementById('lbPrev');
+    const lbNext = document.getElementById('lbNext');
+
+    let cur = 0;
+
+    const renderDots = () => {
+      lbDots.innerHTML = '';
+      posters.forEach((p, i) => {
+        const d = document.createElement('button');
+        d.className = 'lb-dot' + (i === cur ? ' on' : '');
+        d.type = 'button';
+        d.addEventListener('click', () => show(i));
+        lbDots.appendChild(d);
+      });
+    };
+
+    const show = (i) => {
+      cur = (i + posters.length) % posters.length;
+      const p = posters[cur];
+      lbImg.src = p.img;
+      lbImg.alt = p.title;
+      lbTitle.textContent = 'Graphic Design Collection';
+      lbMeta.textContent = p.id;
+      lbDesc.textContent = p.desc || '';
+      lbCount.textContent = `${cur + 1} / ${posters.length}`;
+      renderDots();
+    };
+
+    const openLB = (i) => {
+      lb.classList.add('on');
+      lb.setAttribute('aria-hidden', 'false');
+      show(i);
+    };
+
+    const closeLB = () => {
+      lb.classList.remove('on');
+      lb.setAttribute('aria-hidden', 'true');
+      lbImg.src = '';
+    };
+
+    lbClose.addEventListener('click', closeLB);
+    lb.addEventListener('click', (e) => { if (e.target === lb) closeLB(); });
+    lbPrev.addEventListener('click', () => show(cur - 1));
+    lbNext.addEventListener('click', () => show(cur + 1));
+    window.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('on')) return;
+      if (e.key === 'Escape') closeLB();
+      if (e.key === 'ArrowLeft') show(cur - 1);
+      if (e.key === 'ArrowRight') show(cur + 1);
+    });
+  </script>
+</body>
+</html>

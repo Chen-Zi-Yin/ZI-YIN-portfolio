@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>介面設計｜Epilepsy Controller</title>
+
+  <link rel="stylesheet" href="../style.css" />
+
+  <style>
+  body.case-ui .container { max-width: 1180px; }
+
+  /* ✅ 關鍵：避免被上方 fixed 導覽列吃掉（咖啡機模板同邏輯） */
+  body.case-ui main{
+    padding: 118px 0 80px;  /* ← 原本 26px 太小；這裡先給 118 */
+  }
+
+  /* ===== 頁首 ===== */
+  body.case-ui .case-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    margin: 18px 0 18px;
+  }
+
+  /* ✅ 字級統一：像咖啡機 */
+  body.case-ui .case-head-left .meta{
+    opacity:.85;
+    font-weight:900;
+    letter-spacing:1px;
+    font-size: 12px;
+    color: rgba(215,181,109,.86); /* 跟你 meta-line 同色系 */
+  }
+  body.case-ui .case-head-left h1{
+    margin: 10px 0 8px;
+    font-size: clamp(42px, 4.8vw, 64px);
+    line-height: 1.05;
+    font-weight: 900;
+  }
+  body.case-ui .lead{
+    max-width: 62ch;
+    opacity:.82;
+    line-height: 1.9;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 750;
+  }
+
+  body.case-ui .back-pill{
+    flex: 0 0 auto;
+    align-self:flex-start;
+    display:inline-flex;
+    align-items:center;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.16);
+    background: rgba(0,0,0,.25);
+    text-decoration:none;
+    color: rgba(255,255,255,.9);
+    font-weight: 900;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  body.case-ui .back-pill:hover{
+    border-color: rgba(240,209,139,.45);
+    background: rgba(0,0,0,.32);
+  }
+
+  /* ===== 上半部：Demo + 右側 Side ===== */
+  body.case-ui .hero{
+    display:grid;
+    grid-template-columns: 1.35fr .65fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 980px){
+    body.case-ui .case-head{ flex-direction: column; }
+    body.case-ui .hero{ grid-template-columns: 1fr; }
+  }
+
+  body.case-ui .card{
+    border-radius: 22px;
+    background: rgba(0,0,0,.22);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 18px 60px rgba(0,0,0,.28);
+    overflow: hidden;
+  }
+
+  /* Demo 卡 */
+  body.case-ui .demo-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  body.case-ui .demo-title .k{
+    font-size: 12px;
+    font-weight:900;
+    letter-spacing:1px;
+    color: rgba(215,181,109,.86);
+  }
+  body.case-ui .demo-title .t{
+    font-size: 16px;
+    font-weight:900;
+    opacity:.92;
+    margin-top: 2px;
+  }
+  body.case-ui .demo-open{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding: 10px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.22);
+    text-decoration:none;
+    color: rgba(255,255,255,.9);
+    font-weight: 900;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  body.case-ui .demo-open:hover{
+    border-color: rgba(240,209,139,.45);
+    background: rgba(0,0,0,.30);
+  }
+
+  body.case-ui .demo-frame{
+    background: rgba(0,0,0,.10);
+    padding: 12px;
+  }
+  body.case-ui .iframe-wrap{
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.10);
+    background: rgba(0,0,0,.18);
+    height: clamp(520px, 60vh, 720px);
+  }
+  body.case-ui iframe{
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* 右側縮圖區 */
+  body.case-ui .side{
+    display:grid;
+    gap: 16px;
+  }
+  body.case-ui .thumb{
+    width: 100%;
+    text-align: left;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  body.case-ui .thumb-inner{
+    padding: 14px 16px 16px;
+  }
+  body.case-ui .thumb img{
+    width: 100%;
+    height: 190px;          /* ✅ 原本 220 偏大，縮一點更像模板 */
+    object-fit: contain;
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.10);
+    display:block;
+  }
+  body.case-ui .cap{
+    margin-top: 10px;
+    opacity: .86;
+    line-height: 1.7;
+    font-weight: 850;
+    font-size: 13px;
+  }
+  body.case-ui .hintbox{
+    padding: 14px 16px 16px;
+    line-height: 1.9;
+    opacity: .78;           /* ✅ 提示再低調一點 */
+    font-weight: 800;
+    font-size: 13px;
+  }
+  body.case-ui .meta-line{
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-weight: 900;
+    color: rgba(215,181,109,.86);
+  }
+
+  /* ===== 下方：內容（Why/How/Info） ===== */
+  body.case-ui .grid-2{
+    margin-top: 16px;
+    display:grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 16px;
+  }
+  @media (max-width: 980px){
+    body.case-ui .grid-2{ grid-template-columns: 1fr; }
+  }
+  body.case-ui .box{
+    border-radius: 22px;
+    background: rgba(0,0,0,.22);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 18px 60px rgba(0,0,0,.28);
+    padding: 18px 18px 20px;
+  }
+  body.case-ui .box .meta{
+    color: rgba(215,181,109,.86);
+    font-weight: 900;
+    letter-spacing: 1px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  body.case-ui .box h2{
+    margin: 0 0 10px;
+    font-size: 20px;
+    font-weight: 900;
+    color: rgba(255,255,255,.92);
+  }
+  body.case-ui .box p{
+    margin: 0 0 10px;
+    line-height: 1.9;
+    opacity: .85;
+    font-size: 14px;
+  }
+  body.case-ui .box ul{
+    margin: 0;
+    padding-left: 18px;
+    line-height: 1.9;
+    opacity:.88;
+    font-size: 14px;
+  }
+  body.case-ui .case-info{ list-style:none; padding-left:0; }
+  body.case-ui .case-info li{ padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+  body.case-ui .case-info li:last-child{ border-bottom: 0; }
+
+  /* ===== 流程步驟 ===== */
+  body.case-ui .steps{ margin-top: 16px; }
+  body.case-ui .steps-head{ margin-bottom: 12px; }
+  body.case-ui .steps-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 980px){
+    body.case-ui .steps-grid{ grid-template-columns: 1fr; }
+  }
+  body.case-ui .step-card{
+    border-radius: 22px;
+    overflow:hidden;
+    background: rgba(0,0,0,.22);
+    border: 1px solid rgba(255,255,255,.10);
+  }
+  body.case-ui .step-top{
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+  }
+  body.case-ui .step-top b{ font-weight: 900; }
+  body.case-ui .step-top span{ opacity:.8; font-weight: 850; font-size: 13px; }
+  body.case-ui .step-media{
+    background:#fff;
+    padding: 12px;
+  }
+  body.case-ui .step-media img{
+    width:100%;
+    height: 320px;      /* ✅ 稍微縮小，別佔滿 */
+    object-fit: contain;
+    display:block;
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,.08);
+  }
+  body.case-ui .step-desc{
+    padding: 14px 16px 16px;
+    line-height: 1.9;
+    opacity:.86;
+    font-size: 14px;
+  }
+
+  /* ===== Modal：點右側縮圖放大 ===== */
+  body.case-ui .modal{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.62);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index: 9999;
+    padding: 18px;
+  }
+  body.case-ui .modal.is-open{ display:flex; }
+  body.case-ui .modal-card{
+    width: min(980px, 96vw);
+    border-radius: 24px;
+    overflow:hidden;
+    background: rgba(16,20,28,.90);
+    border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 30px 110px rgba(0,0,0,.65);
+    position: relative;
+  }
+  body.case-ui .modal-close{
+    position:absolute;
+    right: 16px;
+    top: 14px;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.35);
+    color: rgba(255,255,255,.9);
+    cursor:pointer;
+    font-size: 18px;
+    font-weight: 900;
+  }
+  body.case-ui .modal-media{
+    background: rgba(0,0,0,.15);
+    padding: 18px;
+  }
+  body.case-ui .modal-media img{
+    width:100%;
+    height: min(72vh, 680px);
+    object-fit: contain;
+    background:#fff;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.10);
+    display:block;
+  }
+  body.case-ui .modal-cap{
+    padding: 14px 16px 18px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    font-weight: 900;
+    opacity: .9;
+    font-size: 14px;
+    line-height: 1.9;
+  }
+
+  /* ===== 介面流程圖尺寸控制（你原本這段OK，我只微調背景） ===== */
+  .ui-flow .flow-step{
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 28px;
+    align-items: center;
+    margin: 32px 0;
+  }
+  .ui-flow .flow-img{ display:flex; justify-content:center; }
+
+  .ui-flow .flow-img img{
+    width: 100%;
+    max-width: 420px;
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 14px;
+    background: rgba(255,255,255,.06); /* ✅ 不要死黑底，跟模板一致 */
+    padding: 10px;
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  }
+  @media (max-width: 900px){
+    .ui-flow .flow-step{ grid-template-columns: 1fr; }
+    .ui-flow .flow-img img{ max-width: 100%; max-height: 280px; }
+  }
+  </style>
+</head>
+
+<body class="case-ui">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="waves" aria-hidden="true">
+    <svg viewBox="0 0 1400 900" preserveAspectRatio="none">
+      <path class="wave-path" d="M-50,620 C200,520 420,720 700,620 C980,520 1100,700 1450,560" />
+      <path class="wave-path soft" d="M-50,690 C220,590 430,780 720,680 C1010,580 1120,760 1450,630" />
+      <path class="wave-path" d="M-50,760 C180,660 420,840 720,740 C1000,640 1130,820 1450,700" />
+      <path class="wave-path soft" d="M-50,540 C180,440 420,640 720,540 C1000,440 1130,620 1450,500" />
+      <path class="wave-path soft" d="M-50,420 C180,320 420,520 720,420 C1000,320 1130,500 1450,380" />
+      <path class="wave-path" d="M-50,300 C180,200 420,400 720,300 C1000,200 1130,380 1450,260" />
+    </svg>
+  </div>
+
+  <header class="nav">
+    <div class="container nav__inner">
+      <a class="brand" href="../index.html#home" aria-label="回到首頁">
+        <span>陳姿吟</span><span class="pipe">｜</span><span>作品集</span>
+      </a>
+      <nav class="menu" aria-label="主選單">
+        <a href="../index.html#home">首頁</a>
+        <a href="../index.html#projects">作品</a>
+        <a href="../index.html#featured">特色作品</a>
+        <a href="../about.html">關於我</a>
+        <a href="../index.html#contact">聯絡</a>
+      </nav>
+      <div class="social" aria-label="社群連結">
+        <a class="icon-btn" href="#" target="_blank" rel="noopener">FB</a>
+        <a class="icon-btn" href="#" target="_blank" rel="noopener">IG</a>
+        <a class="icon-btn" href="#" target="_blank" rel="noopener">X</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <!-- 標題 -->
+      <section class="case-head">
+        <div class="case-head-left">
+          <div class="meta">UI/UX｜團隊專案</div>
+          <h1>Epilepsy Controller</h1>
+          <p class="lead">
+            以癲癇照護情境為出發點，將「即時狀態」「關鍵操作」「警示資訊」整合在同一介面，
+            讓使用者在高壓情境下也能快速完成必要操作並降低誤觸。
+          </p>
+        </div>
+        <a class="back-pill" href="../index.html#projects">← 回作品列表</a>
+      </section>
+
+      <!-- 上半部：Demo + Side -->
+      <section class="hero">
+
+        <!-- 中央 Demo -->
+        <div class="card">
+          <div class="demo-top">
+            <div class="demo-title">
+              <div class="k">UI/UX｜Interactive Demo</div>
+              <div class="t">桌機可直接操作</div>
+            </div>
+            <a class="demo-open"
+               href="https://chen-zi-yin.github.io/controller.github.io/0101/index"
+               target="_blank" rel="noopener">
+              新視窗開啟 ↗
+            </a>
+          </div>
+
+          <div class="demo-frame">
+            <div class="iframe-wrap">
+              <iframe
+                src="https://chen-zi-yin.github.io/controller.github.io/0101/index"
+                title="Epilepsy Controller Interactive Demo"
+                loading="lazy"
+                referrerpolicy="no-referrer">
+              </iframe>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：Logo / QR / 提示 -->
+        <aside class="side">
+          <div class="card">
+            <div class="meta-line">ASSETS</div>
+
+            <button class="thumb" type="button"
+              data-img="../img/b-1.png"
+              data-title="介面 Logo（點擊放大）">
+              <div class="thumb-inner">
+                <img src="../img/b-1.png" alt="介面 Logo">
+                <div class="cap">b-1｜介面 Logo（點擊放大）</div>
+              </div>
+            </button>
+
+            <button class="thumb" type="button"
+              data-img="../img/b-2.jpg"
+              data-title="掃描試用 QR Code（點擊放大）">
+              <div class="thumb-inner" style="padding-top:0;">
+                <img src="../img/b-2.jpg" alt="掃描試用 QR Code">
+                <div class="cap">b-2｜掃描試用 QR Code（點擊放大）</div>
+              </div>
+            </button>
+
+            <div class="hintbox">
+              📱 手機試用 → 掃描 QR Code<br>
+              💻 桌機體驗 → 左側可互動 Demo
+            </div>
+          </div>
+        </aside>
+
+      </section>
+
+      <!-- Why / How / Info -->
+      <section class="grid-2">
+        <div class="box">
+          <div class="meta">設計背景｜Why</div>
+          <ul>
+            <li><b>情境：</b>照護者可能在緊急狀態下操作，注意力分散、時間壓力高。</li>
+            <li><b>問題：</b>資訊分散、層級不清與誤觸風險，容易造成延誤或錯誤操作。</li>
+            <li><b>目標：</b>讓使用者在最少步驟內完成關鍵操作，同時保持狀態可視與警示明確。</li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <div class="meta">專案資訊</div>
+          <ul class="case-info">
+            <li><b>類型：</b>UI/UX｜團隊專案</li>
+            <li><b>角色：</b>介面架構規劃／UI 設計</li>
+            <li><b>工具：</b>Visual Studio Code</li>
+          
+          </ul>
+        </div>
+
+        <div class="box" style="grid-column: 1 / -1;">
+          <div class="meta">設計策略｜How</div>
+          <ul>
+            <li><b>資訊層級：</b>把「即時狀態」固定在視覺焦點；操作按鈕集中且一致。</li>
+            <li><b>降低誤觸：</b>高風險操作採二次確認或明確分區，避免手滑。</li>
+            <li><b>回饋明確：</b>操作後立刻給狀態變化（文字＋視覺），讓使用者不需要猜。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 流程步驟（老師要的：每一步怎麼做） -->
+      <section class="ui-flow">
+  <div class="case-box">
+    <div class="meta">介面操作流程｜How it works</div>
+    <h2>使用流程與操作邏輯</h2>
+    <p class="lead">
+      本介面以「快速確認狀態、降低操作負擔」為設計核心，
+      將使用流程拆解為清楚的步驟，引導使用者在高壓情境下完成設定與確認。
+    </p>
+
+    <!-- Step 01 -->
+    <div class="flow-step">
+      <div class="flow-img">
+        <img src="../img/b-3.jpg" alt="初始進入畫面">
+      </div>
+      <div class="flow-text">
+        <h3>Step 01｜裝置連線確認</h3>
+        <p>
+          系統於背景完成裝置連線後，透過明確的成功畫面回饋，
+          讓使用者確認目前已可進行操作，降低不確定性。
+        </p>
+        <ul>
+          <li>目的：確認裝置狀態，避免誤操作</li>
+          <li>設計重點：只顯示「是否可用」的關鍵資訊</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Step 02 -->
+    <div class="flow-step">
+      <div class="flow-img">
+        <img src="../img/b-4.jpg" alt="連線成功畫面">
+      </div>
+      <div class="flow-text">
+        <h3>Step 02｜進入介面（初始畫面）</h3>
+        <p>
+          使用者開啟系統後，首先看到的是整體狀態導向的主畫面。
+          介面以深色背景降低視覺刺激，並保留必要資訊，避免過多干擾。
+        </p>
+        <ul>
+          <li>目的：讓使用者快速確認目前系統狀態</li>
+          <li>為什麼這樣設計：避免一進入就需要思考或操作</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Step 03 -->
+    <div class="flow-step">
+      <div class="flow-img">
+        <img src="../img/b-5.jpg" alt="細節微調畫面">
+      </div>
+      <div class="flow-text">
+        <h3>Step 03｜參數微調與操作設定</h3>
+        <p>
+          在確認連線後，使用者可進入主要操作畫面進行細節調整。
+          介面將操作項目集中於單一畫面，減少來回切換的負擔。
+        </p>
+        <ul>
+          <li>目的：快速完成必要設定</li>
+          <li>為什麼集中在同一頁：降低學習成本與操作中斷</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Step 04 -->
+    <div class="flow-step">
+      <div class="flow-img">
+        <img src="../img/b-6.jpg" alt="儲存設定畫面">
+      </div>
+      <div class="flow-text">
+        <h3>Step 04｜儲存與確認設定</h3>
+        <p>
+          使用者完成設定後，可透過明確的儲存動作完成流程。
+          系統提供即時回饋，避免使用者對是否成功產生疑慮。
+        </p>
+        <ul>
+          <li>目的：讓操作結果被清楚確認</li>
+          <li>設計重點：避免隱性自動儲存造成不安</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Step 05 -->
+    <div class="flow-step">
+      <div class="flow-img">
+        <img src="../img/b-9.jpg" alt="使用紀錄統整畫面">
+      </div>
+      <div class="flow-text">
+        <h3>Step 05｜使用紀錄與結果回顧</h3>
+        <p>
+          系統將操作結果整理為紀錄頁，讓使用者能回顧過去使用狀況，
+          作為後續調整與判斷的依據。
+        </p>
+        <ul>
+          <li>目的：提供長期使用的追蹤與回饋</li>
+          <li>為什麼用統整頁：比單筆紀錄更容易理解趨勢</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+    </div>
+  </main>
+
+  <!-- Modal：放大右側縮圖 -->
+  <div class="modal" id="imgModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="圖片放大">
+      <button class="modal-close" type="button" id="imgModalClose" aria-label="關閉">×</button>
+      <div class="modal-media"><img id="imgModalImg" alt=""></div>
+      <div class="modal-cap" id="imgModalCap"></div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const modal = document.getElementById("imgModal");
+      const closeBtn = document.getElementById("imgModalClose");
+      const img = document.getElementById("imgModalImg");
+      const cap = document.getElementById("imgModalCap");
+
+      function open(src, title){
+        img.src = src;
+        img.alt = title || "";
+        cap.textContent = title || "";
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden","false");
+      }
+      function close(){
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden","true");
+        img.removeAttribute("src");
+      }
+
+      document.querySelectorAll(".thumb").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          open(btn.dataset.img, btn.dataset.title);
+        });
+      });
+
+      closeBtn.addEventListener("click", close);
+      modal.addEventListener("click", (e)=>{ if(e.target === modal) close(); });
+      window.addEventListener("keydown", (e)=>{ if(e.key === "Escape") close(); });
+    })();
+  </script>
+
+  <script src="../main.js"></script>
+</body>
+</html>

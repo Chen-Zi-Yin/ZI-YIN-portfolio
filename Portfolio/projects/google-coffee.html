@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>品牌咖啡機設計｜Google Coffee Machine</title>
+
+  <!-- 你的全站樣式 -->
+  <link rel="stylesheet" href="../style.css" />
+
+  <!-- ✅ 只影響這頁：頁面內嵌 CSS（沿用飛行器視覺語言） -->
+   
+ <style>
+  /* ✅ 關鍵：避免被上方 fixed 導覽列吃掉 */
+  body.case-coffee main{
+    padding: 118px 0 80px; /* 跟 UI / Aerial 同步；覺得太空可改 110~120 */
+  }
+
+  body.case-coffee .case-wrap{ margin-top: 22px; }
+
+  /* 讓內容不要貼邊 */
+  body.case-coffee .container{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Hero 區：主圖 + 右側說明（不做重複清單） */
+  body.case-coffee .case-hero{
+    display: grid;
+    grid-template-columns: 1.25fr .75fr;
+    gap: 18px;
+    align-items: stretch;
+    margin-top: 14px;
+  }
+  @media (max-width: 980px){
+    body.case-coffee .case-hero{ grid-template-columns: 1fr; }
+  }
+
+  /* 主視覺舞台 */
+  body.case-coffee .media-card{
+    position: relative;
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 24px 70px rgba(0,0,0,.45);
+    overflow: hidden;
+    padding: 16px;
+  }
+  body.case-coffee .stage-inner{
+    position: relative;
+    border-radius: 22px;
+    background: rgba(0,0,0,.16);
+    border: 1px solid rgba(255,255,255,.08);
+    overflow: hidden;
+    min-height: clamp(360px, 46vw, 620px);
+    display: grid;
+    place-items: center;
+    padding: 10px;
+  }
+
+  /* ✅ 主圖縮放控制（你要縮小就改這裡，不要另外再寫一段 stage-img） */
+  body.case-coffee .stage-img{
+    width: 100%;
+    height: 100%;
+    max-height: 560px;      /* ✅ 你要更小：480 / 520 / 560 這裡改 */
+    object-fit: contain;
+    background: radial-gradient(circle at 25% 20%, rgba(255,215,150,.10), rgba(0,0,0,0));
+    border-radius: 18px;
+  }
+
+  /* 熱點（飛行器同款膠囊） */
+  body.case-coffee .hotspot{
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(215,181,109,.32);
+    background: rgba(10,14,22,.62);
+    backdrop-filter: blur(10px);
+    color: rgba(255,255,255,.88);
+    font-weight: 900;
+    letter-spacing: .2px;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 18px 45px rgba(0,0,0,.35);
+    transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    white-space: nowrap;
+  }
+  body.case-coffee .hotspot:hover{
+    transform: translate(-50%, -50%) scale(1.03);
+    border-color: rgba(240,209,139,.55);
+    background: rgba(10,14,22,.72);
+  }
+  body.case-coffee .hotspot .dot{
+    width: 10px; height: 10px; border-radius: 99px;
+    background: rgba(240,209,139,.95);
+    box-shadow: 0 0 0 4px rgba(240,209,139,.18);
+    flex: 0 0 auto;
+  }
+  body.case-coffee .hotspot .txt{
+    font-size: 13px;
+    color: rgba(255,255,255,.82);
+    font-weight: 900;
+  }
+
+  /* 右側說明卡（固定：作品觀看方式 + 簡述） */
+  body.case-coffee .detail-card{
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 24px 70px rgba(0,0,0,.35);
+    padding: 18px;
+    overflow: hidden;
+  }
+  body.case-coffee .detail-kicker{
+    color: rgba(215,181,109,.86);
+    font-weight: 900;
+    letter-spacing: 1px;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  body.case-coffee .detail-title{
+    font-size: 20px;
+    font-weight: 900;
+    margin: 0 0 10px 0;
+    color: rgba(255,255,255,.92);
+  }
+  body.case-coffee .detail-desc{
+    color: rgba(255,255,255,.76);
+    line-height: 1.85;
+    font-size: 14px;
+    margin: 0 0 12px 0;
+  }
+  body.case-coffee .detail-bullets{
+    margin: 0;
+    padding-left: 18px;
+    color: rgba(255,255,255,.80);
+    line-height: 1.9;
+    font-size: 14px;
+  }
+  body.case-coffee .detail-bullets li{ margin: 6px 0; }
+
+  /* 下方內容：兩欄卡片 */
+  body.case-coffee .case-desc{ margin-top: 16px; }
+  body.case-coffee .two-col{
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 16px;
+  }
+  @media (max-width: 980px){
+    body.case-coffee .two-col{ grid-template-columns: 1fr; }
+  }
+  body.case-coffee .case-box{
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 24px 70px rgba(0,0,0,.25);
+    padding: 18px;
+  }
+  body.case-coffee .meta{
+    color: rgba(215,181,109,.86);
+    font-weight: 900;
+    letter-spacing: 1px;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  body.case-coffee h2{
+    margin: 0 0 10px 0;
+    font-size: 20px;
+    color: rgba(255,255,255,.92);
+    font-weight: 900;
+  }
+  body.case-coffee p{
+    margin: 0 0 10px 0;
+    color: rgba(255,255,255,.76);
+    line-height: 1.85;
+    font-size: 14px;
+  }
+  body.case-coffee .rich{
+    margin: 0;
+    padding-left: 18px;
+    color: rgba(255,255,255,.80);
+    line-height: 1.9;
+    font-size: 14px;
+  }
+  body.case-coffee .rich li{ margin: 8px 0; }
+  body.case-coffee .case-info{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    color: rgba(255,255,255,.82);
+    line-height: 1.9;
+    font-size: 14px;
+  }
+  body.case-coffee .case-info li{ padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  body.case-coffee .case-info li:first-child{ border-top: 0; padding-top: 0; }
+
+  /* 黑白渲染對比：縮小、維持長方形 */
+  body.case-coffee .compare{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  @media (max-width: 980px){
+    body.case-coffee .compare{ grid-template-columns: 1fr; }
+  }
+  body.case-coffee .thumb{
+    border-radius: 22px;
+    background: rgba(0,0,0,.18);
+    border: 1px solid rgba(255,255,255,.10);
+    overflow: hidden;
+    padding: 14px;
+  }
+  body.case-coffee .thumb img{
+    width: 100%;
+    height: clamp(200px, 22vw, 280px);
+    object-fit: contain;
+    background: rgba(255,255,255,.05);
+    border-radius: 16px;
+  }
+  body.case-coffee .thumb .cap{
+    margin-top: 10px;
+    color: rgba(255,255,255,.78);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  body.case-coffee .thumb .cap b{ color: rgba(255,255,255,.92); }
+
+  /* Modal（飛行器同款：左圖右文） */
+  body.case-coffee .modal{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 18px;
+  }
+  body.case-coffee .modal.is-open{ display: flex; }
+
+  body.case-coffee .modal-card{
+    width: min(980px, 96vw);
+    border-radius: 24px;
+    overflow: hidden;
+    background: rgba(16, 20, 28, .86);
+    border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 30px 110px rgba(0,0,0,.65);
+    backdrop-filter: blur(12px);
+    position: relative;
+  }
+  body.case-coffee .modal-close{
+    position: absolute;
+    right: 14px;
+    top: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.35);
+    color: rgba(255,255,255,.9);
+    cursor: pointer;
+    z-index: 2;
+    font-size: 18px;
+    font-weight: 900;
+  }
+  body.case-coffee .modal-close:hover{ border-color: rgba(240,209,139,.45); }
+
+  body.case-coffee .modal-grid{
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+  }
+  @media (max-width: 860px){
+    body.case-coffee .modal-grid{ grid-template-columns: 1fr; }
+  }
+  body.case-coffee .modal-media{
+    background: rgba(0,0,0,.22);
+    padding: 18px;
+    display: grid;
+    place-items: center;
+  }
+  body.case-coffee .modal-media img{
+    width: 100%;
+    height: min(520px, 62vh);
+    object-fit: contain;
+    background: #fff;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.10);
+  }
+  body.case-coffee .modal-info{
+    padding: 18px 18px 20px;
+    background: rgba(22, 32, 44, .60);
+  }
+  body.case-coffee .modal-kicker{
+    color: rgba(215,181,109,.86);
+    font-weight: 900;
+    letter-spacing: 1px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  body.case-coffee .modal-title{
+    font-size: 22px;
+    font-weight: 900;
+    margin: 0 0 10px 0;
+    color: rgba(255,255,255,.92);
+    line-height: 1.35;
+  }
+  body.case-coffee .modal-hr{
+    height: 1px;
+    margin: 12px 0 12px;
+    background: linear-gradient(90deg,
+      rgba(210,180,120,0),
+      rgba(210,180,120,.45),
+      rgba(210,180,120,0)
+    );
+  }
+  body.case-coffee .modal-desc{
+    color: rgba(255,255,255,.78);
+    line-height: 1.85;
+    font-size: 14px;
+    white-space: normal; /* ✅ 避免你之前那種 \n\n 顯示 */
+  }
+  body.case-coffee .modal-desc ul{
+    margin: 10px 0 0 0;
+    padding-left: 18px;
+  }
+  body.case-coffee .modal-desc li{ margin: 6px 0; }
+
+  /* 小字提示（低調） */
+  body.case-coffee .muted{
+    color: rgba(255,255,255,.56);
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 10px;
+  }
+
+  /* ✅ 咖啡機：大標字級改成跟飛行器一致 */
+body.case-coffee .case-head-left h1,
+body.case-coffee .case-head h1,
+body.case-coffee h1 {
+  margin: 10px 0 8px;
+  font-size: clamp(40px, 3.2vw, 80px); /* 跟飛行器同款 */
+  line-height: 1.1;
+  font-weight: 900;
+}
+
+/* （可選）如果你咖啡機頁的英文副標也想跟飛行器一致 */
+body.case-coffee .case-head-left .sub,
+body.case-coffee .case-head .sub {
+  opacity: .8;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+</style>
+
+</head>
+
+<body class="case-coffee">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="waves" aria-hidden="true">
+    <svg viewBox="0 0 1400 900" preserveAspectRatio="none">
+      <path class="wave-path" d="M-50,620 C200,520 420,720 700,620 C980,520 1100,700 1450,560" />
+      <path class="wave-path soft" d="M-50,690 C220,590 430,780 720,680 C1010,580 1120,760 1450,630" />
+      <path class="wave-path" d="M-50,760 C180,660 420,840 720,740 C1000,640 1130,820 1450,700" />
+      <path class="wave-path soft" d="M-50,540 C180,440 420,640 720,540 C1000,440 1130,620 1450,500" />
+      <path class="wave-path soft" d="M-50,420 C180,320 420,520 720,420 C1000,320 1130,500 1450,380" />
+      <path class="wave-path" d="M-50,300 C180,200 420,400 720,300 C1000,200 1130,380 1450,260" />
+    </svg>
+  </div>
+
+  <!-- ✅ 固定導覽列（沿用你全站 nav 結構） -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <a class="brand" href="../index.html#home" aria-label="回到首頁">
+        <span>陳姿吟</span><span class="pipe">｜</span><span>作品集</span>
+      </a>
+      <nav class="menu" aria-label="主選單">
+        <a href="../index.html#home">首頁</a>
+        <a href="../index.html#projects">作品</a>
+        <a href="../index.html#featured">特色作品</a>
+        <a href="../about.html">關於我</a>
+        <a href="../index.html#contact">聯絡</a>
+      </nav>
+      <div class="social" aria-label="社群連結">
+        <a class="icon-btn" href="#" target="_blank" rel="noopener">FB</a>
+        <a class="icon-btn" href="#" target="_blank" rel="noopener">IG</a>
+        <a class="icon-btn" href="#" target="_blank" rel="noopener">X</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="case-wrap">
+    <section class="case">
+      <div class="container">
+
+        <!-- 標題列 -->
+        <div class="case-head">
+          <div class="case-head-left">
+            <div class="meta">品牌設計｜產品造型 / CMF / 模組拆解</div>
+            <h1>品牌咖啡機設計</h1>
+            <div class="sub">Google Coffee Machine</div>
+            <p class="lead">
+              以市售義式咖啡機的結構邏輯作為原型參考，將重點放在「品牌語言導入」、「操作動線整理」與「可清潔/可維護的零件拆解」。
+            </p>
+          </div>
+          <a class="back-pill" href="../index.html#projects">← 回作品列表</a>
+        </div>
+
+        <!-- 上方：主視覺 + 右側固定說明（不再放右側重複清單） -->
+        <div class="case-hero">
+
+          <!-- 左：主圖舞台（d-2 操作視角當主圖最合理） -->
+          <div class="case-media">
+            <div class="media-card">
+              <div class="stage-inner">
+                <img class="stage-img" src="../img/d-1.png" alt="品牌咖啡機主視覺（操作視角）">
+
+                <!-- ✅ 熱點：用飛行器同款（不是紅點） -->
+                <!-- 你覺得位置不準：改 left/top 百分比 -->
+                <button class="hotspot" style="left:25%; top:22%;" type="button"
+                        data-title="水箱（d-3）"
+                        data-img="../img/d-3.jpg"
+                        data-desc="水箱作為補水與維護的關鍵零件，設計上強調『可抽拉、可視覺辨識』，讓使用者在補水/清潔時不用拆整機。">
+                  <span class="dot"></span><span class="txt">水箱</span>
+                </button>
+
+                <button class="hotspot" style="left:63%; top:50%;" type="button"
+                        data-title="咖啡把手（d-2）"
+                        data-img="../img/d-2.jpg"
+                        data-desc="把手是主要操作點，設計上集中視覺與觸覺提示：握持姿勢、施力方向、插拔角度都在同一條動線上，降低誤用成本。">
+                  <span class="dot"></span><span class="txt">咖啡把手</span>
+                </button>
+
+                <button class="hotspot" style="left:50%; top:78%;" type="button"
+                        data-title="汲水盒（d-4）"
+                        data-img="../img/d-4.jpg"
+                        data-desc="汲水盒承接滴水與殘渣，設計重點放在『可拆洗、不卡垢、可快速復位』，降低日常維護負擔。">
+                  <span class="dot"></span><span class="txt">汲水盒</span>
+                </button>
+
+                <button class="hotspot" style="left:60%; top:20%;" type="button"
+                        data-title="整體比例與品牌面（d-1）"
+                        data-img="../img/d-1.jpg"
+                        data-desc="整體外觀以品牌辨識為主：色彩比例、圓角語彙與視覺焦點集中在『操作區』，避免造型訊息分散導致看起來雜亂。">
+                  <span class="dot"></span><span class="txt">整體/品牌</span>
+                </button>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- 右：固定說明（你說提示太明顯，所以改成“作品觀看方式”+重點） -->
+          <aside class="case-detail">
+            <div class="detail-card">
+              <div class="detail-kicker">VIEW</div>
+              <h3 class="detail-title">用「零件拆解」看懂品牌咖啡機</h3>
+              <p class="detail-desc">
+                這件作品不主打情境照，而是把焦點放在：品牌語言如何落在產品上、操作動線怎麼被整理、以及零件如何做到可拆洗與可維護。
+              </p>
+            </div>
+          </aside>
+
+        </div>
+
+        <!-- 下方：內容（目標/策略 + 專案資訊） -->
+        <div class="case-desc two-col">
+          <div class="case-box">
+            <div class="meta">目標｜目的｜為什麼</div>
+            <h2>設計目標與解題方向</h2>
+            <p>
+              本案屬於「品牌概念產品」：以既有咖啡機的結構邏輯作為參考，重新整理視覺語彙與操作路徑，讓產品看起來更像某個品牌。
+            </p>
+            <ul class="rich">
+              <li><b>目標一：品牌辨識</b><br>以品牌色彩比例、圓角語彙與主視覺焦點（操作區）建立一致性。</li>
+              <li><b>目標二：操作動線清楚</b><br>把「放杯 → 操作 → 接水」的流程集中在前側，讓第一次接觸也能靠直覺完成。</li>
+              <li><b>目標三：可維護/可清潔</b><br>把日常會髒、會拆的零件（汲水盒/水箱）做成可抽拉、可復位，降低使用阻力。</li>
+            </ul>
+          </div>
+
+          <div class="case-box">
+            <div class="meta">專案資訊</div>
+            <ul class="case-info">
+              <li><b>類型：</b>品牌概念產品｜外觀/CMF/拆解</li>
+              <li><b>角色：</b>外觀整合／建模與渲染</li>
+              <li><b>工具：</b>SolidWorks／KeyShot</li>
+              
+            </ul>
+          </div>
+        </div>
+
+        <!-- 使用流程（修掉你說的語病與 \n\n 問題） -->
+        <div class="case-desc">
+          <div class="case-box">
+            <div class="meta">使用流程｜Flow</div>
+            <ul class="rich">
+              <li><b>1. 準備：</b>放杯 → 確認汲水盒已就位。</li>
+              <li><b>2. 操作：</b>握把手施力 → 完成咖啡萃取。</li>
+              <li><b>3. 補水：</b>抽出水箱補水 → 插回定位。</li>
+              <li><b>4. 清潔：</b>抽出汲水盒沖洗 → 回裝定位。</li>
+              <li><b>5. 呈現：</b>同一套結構以不同配色語言呈現兩種情緒市場。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 黑白渲染對比（你說可額外放在下方） -->
+        <div class="compare">
+          <div class="thumb">
+            <img src="../img/d-5.jpg" alt="渲染（白）">
+            <div class="cap"><b>d-5｜渲染（白）</b><br>偏明亮、乾淨、日常感；凸顯彩色品牌點綴。</div>
+          </div>
+          <div class="thumb">
+            <img src="../img/d-6.jpg" alt="渲染（黑）">
+            <div class="cap"><b>d-6｜渲染（黑）</b><br>偏沉穩、專業、對比強；品牌色更集中在操作焦點。</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ✅ 彈窗（飛行器同款：左圖右文） -->
+    <div class="modal" id="detailModal" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="細節說明彈窗">
+        <button class="modal-close" type="button" id="modalClose" aria-label="關閉">✕</button>
+
+        <div class="modal-grid">
+          <div class="modal-media">
+            <img id="modalImg" alt="">
+          </div>
+          <div class="modal-info">
+            <div class="modal-kicker">DETAIL</div>
+            <h3 class="modal-title" id="modalTitle">Title</h3>
+            <div class="modal-hr"></div>
+            <div class="modal-desc" id="modalDesc"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ✅ 只影響這頁：頁面內嵌 JS -->
+  <script>
+    (function(){
+      const modal = document.getElementById('detailModal');
+      const modalImg = document.getElementById('modalImg');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const closeBtn = document.getElementById('modalClose');
+
+      function openFrom(btn){
+        const title = btn.dataset.title || '';
+        const img = btn.dataset.img || '';
+        const desc = btn.dataset.desc || '';
+
+        modalTitle.textContent = title;
+        modalImg.src = img;
+        modalImg.alt = title;
+
+        /* ✅ 這裡用 innerHTML，避免你之前把 \n\n 當文字顯示 */
+        modalDesc.innerHTML = `
+          <p>${escapeHtml(desc)}</p>
+          <ul>
+            <li><b>目的：</b>${escapeHtml(purposeByTitle(title))}</li>
+            <li><b>為什麼這樣放：</b>${escapeHtml(whyByTitle(title))}</li>
+            <li><b>使用/維護效益：</b>${escapeHtml(benefitByTitle(title))}</li>
+          </ul>
+        `;
+
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden','false');
+      }
+
+      function close(){
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden','true');
+        modalImg.removeAttribute('src');
+        modalImg.removeAttribute('alt');
+        modalTitle.textContent = '';
+        modalDesc.innerHTML = '';
+      }
+
+      // 小工具：避免 XSS，也避免你看到奇怪跳脫字元
+      function escapeHtml(str){
+        return String(str)
+          .replaceAll('&','&amp;')
+          .replaceAll('<','&lt;')
+          .replaceAll('>','&gt;')
+          .replaceAll('"','&quot;')
+          .replaceAll("'","&#039;");
+      }
+
+      // 下面三個：讓彈窗內容更像「老師要的那種」完整敘事
+      function purposeByTitle(t){
+        if(t.includes('水箱')) return '讓補水與拆洗不用拆整機，降低使用中斷。';
+        if(t.includes('把手')) return '把主要操作集中在同一個握持與施力路徑，降低誤用。';
+        if(t.includes('汲水盒')) return '讓日常清潔變快、變直覺，避免卡垢造成使用阻力。';
+        return '用品牌語言把視覺焦點集中在操作區，建立辨識。';
+      }
+      function whyByTitle(t){
+        if(t.includes('水箱')) return '設在後側/上側可避開操作區，補水不干擾萃取動線。';
+        if(t.includes('把手')) return '放在前側、視線與手部自然落點處，符合直覺操作。';
+        if(t.includes('汲水盒')) return '靠近杯座與滴水區，抽拉最短路徑即可完成清潔。';
+        return '品牌面與按鍵集中在視覺高點，第一眼就知道「這是誰家的」。';
+      }
+      function benefitByTitle(t){
+        if(t.includes('水箱')) return '補水更快、維護更少步驟，降低使用門檻。';
+        if(t.includes('把手')) return '第一次用也較不容易插錯/施力錯，提升成功率。';
+        if(t.includes('汲水盒')) return '清潔成本下降，保持台面乾淨，提升長期使用意願。';
+        return '視覺更整潔、品牌一致性更高，概念產品更像“有策略的設計”。';
+      }
+
+      // 綁定熱點
+      document.querySelectorAll('.hotspot').forEach(btn=>{
+        btn.addEventListener('click', ()=> openFrom(btn));
+      });
+
+      // 關閉
+      closeBtn.addEventListener('click', close);
+      modal.addEventListener('click', (e)=>{
+        if(e.target === modal) close(); // 點黑底關閉
+      });
+      window.addEventListener('keydown', (e)=>{
+        if(e.key === 'Escape') close();
+      });
+    })();
+  </script>
+
+  <!-- 你的全站 JS（如果有用到） -->
+  <script src="../main.js"></script>
+</body>
+</html>
